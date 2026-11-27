@@ -9,6 +9,12 @@ import { mediaUrl } from './dom.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
+// The folder gradients are defined once per document, in a 0×0 <svg> at the
+// top of <body> that is never hidden (see ensureDefs). Repeating them inside
+// every icon gave duplicate ids: url(#fx-fb) then resolves to the first copy
+// in the document, and when that copy sat in a hidden element (a background
+// tab, a closed list…) every folder lost its colour and only the white paper
+// showed.
 const FOLDER_DEFS = `<defs>
 <linearGradient id="fx-fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaa51b"/><stop offset="1" stop-color="#cf8a03"/></linearGradient>
 <linearGradient id="fx-ff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd767"/><stop offset="1" stop-color="#fbbd1f"/></linearGradient>
@@ -93,7 +99,25 @@ export function specialKind(path) { return specialDirs.get(path) || null; }
 
 const cache = new Map();
 
+let defsEl = null;
+function ensureDefs() {
+  if (defsEl && defsEl.isConnected) return;
+  defsEl = document.getElementById('fx-defs');
+  if (!defsEl) {
+    defsEl = document.createElementNS(NS, 'svg');
+    defsEl.id = 'fx-defs';
+    defsEl.setAttribute('aria-hidden', 'true');
+    defsEl.setAttribute('width', '0');
+    defsEl.setAttribute('height', '0');
+    // Not display:none: Chromium does not paint gradients defined in an undisplayed subtree.
+    defsEl.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+    defsEl.innerHTML = FOLDER_DEFS;
+  }
+  document.body.prepend(defsEl);
+}
+
 function svgFromMarkup(markup, size) {
+  ensureDefs();
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 48 48');
   svg.setAttribute('width', size);
@@ -108,7 +132,7 @@ function markupFor(kind, { special = null, link = false, open = false } = {}) {
   if (cache.has(key)) return cache.get(key);
   let m;
   if (kind === 'folder' || kind === 'archive') {
-    m = FOLDER_DEFS + FOLDER_BACK + FOLDER_PAPER + (open ? FOLDER_OPEN_FRONT : FOLDER_FRONT);
+    m = FOLDER_BACK + FOLDER_PAPER + (open ? FOLDER_OPEN_FRONT : FOLDER_FRONT);
     if (kind === 'archive') m += ZIPPER;
     if (special && SPECIAL_GLYPH[special]) {
       const [g, c] = SPECIAL_GLYPH[special];

@@ -346,6 +346,39 @@ test('thumbnails come back after scrolling away and back', async () => {
   await ctx.win.keyboard.press('Alt+ArrowLeft');
 });
 
+test('folder icons keep their colour when a hidden icon comes first in the page', async () => {
+  // Regression: the gradients were repeated (same id) in every icon, so a
+  // hidden copy earlier in the document (background tab, closed list…) left
+  // every folder colourless.
+  await ctx.win.evaluate(() => {
+    const d = document.createElement('div');
+    d.id = 'hidden-icon-probe';
+    d.style.display = 'none';
+    d.append(document.querySelector('.page:not([hidden]) .fv-item .fi-icon svg').cloneNode(true));
+    document.body.prepend(d);
+  });
+  try {
+    const shot = await ctx.win.locator('.page:not([hidden]) .fv-item .fi-icon svg').first().screenshot();
+    const yellow = await ctx.win.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i] > 200 && px[i + 1] > 140 && px[i + 2] < 120) n++;
+      return n;
+    }, shot.toString('base64'));
+    assert.ok(yellow > 20, `folder icon is yellow (${yellow} yellow pixels)`);
+    assert.strictEqual(await ctx.win.evaluate(() => document.querySelectorAll('#fx-fb').length), 1, 'gradients defined once');
+  } finally {
+    await ctx.win.evaluate(() => document.getElementById('hidden-icon-probe')?.remove());
+  }
+});
+
 test('no JavaScript errors', () => {
   assert.deepStrictEqual(ctx.errors, []);
 });
