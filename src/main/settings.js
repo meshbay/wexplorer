@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { xdgConfigHome } = require('./util');
 
-const DIR = require('./config-dir').resolve(xdgConfigHome());
+const DIR = path.join(xdgConfigHome(), 'wexplorer');
 const FILE = path.join(DIR, 'settings.json');
 const THEMES_DIR = path.join(DIR, 'themes');
 

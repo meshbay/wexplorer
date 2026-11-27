@@ -10,16 +10,15 @@ const { _electron: electron } = require('playwright-core');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-async function launch({ args = [], settings = {}, env = {}, configName = 'wexplorer' } = {}) {
+async function launch({ args = [], settings = {}, env = {} } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'explorer-e2e-'));
   const config = path.join(tmp, 'config');
   const data = path.join(tmp, 'data');
   const cache = path.join(tmp, 'cache');
   fs.mkdirSync(data, { recursive: true });
   fs.mkdirSync(cache, { recursive: true });
-  // configName 'explorer' sets up the former folder, to test its migration.
-  fs.mkdirSync(path.join(config, configName), { recursive: true });
-  fs.writeFileSync(path.join(config, configName, 'settings.json'), JSON.stringify({ restoreTabs: false, mica: false, ...settings }));
+  fs.mkdirSync(path.join(config, 'wexplorer'), { recursive: true });
+  fs.writeFileSync(path.join(config, 'wexplorer', 'settings.json'), JSON.stringify({ restoreTabs: false, mica: false, ...settings }));
   const app = await electron.launch({
     executablePath: require('electron'),
     args: [ROOT, '--no-sandbox', ...args],

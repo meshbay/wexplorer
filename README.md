@@ -254,9 +254,6 @@ arbitrary CSS. Example: [`docs/themes/nord.json`](docs/themes/nord.json).
 | `~/.config/wexplorer/themes/` | User themes |
 | `~/.config/wexplorer/credentials.json` | Saved network passwords, encrypted with the keyring |
 
-A `~/.config/explorer` folder left by an earlier version (when the project was called *Explorer*) is moved there automatically at first start.
-
-
 ## Keyboard shortcuts
 
 | Keys | Action |

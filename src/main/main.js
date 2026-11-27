@@ -10,7 +10,7 @@ const { app, BrowserWindow, Menu, nativeImage, nativeTheme, screen } = require('
 // GNOME matches a window to its .desktop file by WM_CLASS / app id.
 app.commandLine.appendSwitch('class', 'wexplorer');
 app.setName('WExplorer');
-// Chromium's data lives next to the settings (~/.config/wexplorer, see config-dir.js).
+// Chromium's data lives next to the settings, in ~/.config/wexplorer.
 app.setPath('userData', require('./settings').DIR);
 if (process.platform === 'linux') app.setDesktopName?.('wexplorer.desktop');
 

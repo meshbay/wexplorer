@@ -4,9 +4,6 @@ A themeable file manager with a Windows 11 look, built on Electron. It targets
 Linux/GNOME first (Ubuntu, Fedora) and is cross-platform in principle.
 Languages: English and French.
 
-> The project started as "Explorer", was briefly called "WinDoes", and is now **WExplorer**.
-> Only the user-facing name and the packaging changed (see §8).
-
 ## 1. Decisions
 
 | Topic | Decision |
@@ -21,12 +18,12 @@ Languages: English and French.
 | Icons | Fluent UI System Icons (MIT), bundled; GNOME thumbnails on top; "system icon theme" option |
 | v1 features | Tabs, recursive search, zip/tar archives; gvfs network volumes **out of scope for v1** (added in iteration 2) |
 | Video | Native Chromium playback, ffmpeg fallback (on-the-fly remux/transcode) |
-| Name | Initially "Explorer", then "WinDoes"; now **WExplorer**, executable `wexplorer`, appId `org.wexplorer.app` |
+| Name | **WExplorer**, executable `wexplorer`, appId `org.wexplorer.app` |
 
 ## 2. Architecture
 
 ```
-explorer/
+wexplorer/
 ├── package.json            electron, electron-builder; minimal runtime dependencies
 ├── src/
 │   ├── main/               main process (CommonJS)
@@ -284,21 +281,14 @@ offers previous/next in the folder, fullscreen, "Open with the default applicati
 - Fix: thumbnails disappeared after scrolling down and back up (aborting a load fired
   `error`, which marked the thumbnail as failed for the session). Regression test added;
   tests no longer write to the user's thumbnail cache (`XDG_CACHE_HOME` isolated).
-- Renamed to WinDoes, then to WExplorer (§8).
-- 24 unit tests, 19 end-to-end tests.
+- Fix: folder icons could lose their colour depending on what else was open (their gradients
+  were repeated with the same id in every icon, and a hidden copy first in the document
+  broke them all). The gradients are now defined once per document; regression test added.
+- Checked by hand on Fedora.
+- 24 unit tests, 20 end-to-end tests.
 
 ### Deviations from the plan
 - Ctrl+Y (redo) is not implemented; Ctrl+Z covers rename, move, copy, create, move to
   trash, extract and compress.
 - Remounting an unmounted volume has not been checked on a real USB key (udisks detaches
   the loop test device on unmount).
-
-## 8. Rename to WExplorer
-- Changed: package name (`wexplorer` for deb and rpm), install path `/opt/WExplorer`, command
-  `wexplorer` in the `PATH`, `wexplorer.desktop`, icon name, WM class, AppArmor profile, appId
-  `org.wexplorer.app`, every user-visible string (window titles, About, locales).
-- Configuration folder: `~/.config/explorer` became `~/.config/wexplorer`. At startup the old
-  folder is moved once (settings, themes, saved passwords, Chromium data), unless an older
-  build still runs on it, in which case the move happens at the next start (e2e test).
-- Unchanged on purpose: the source folder and internal identifiers (`app://explorer/`,
-  `window.explorer`, module and class names).
