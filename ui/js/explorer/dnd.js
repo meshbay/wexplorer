@@ -49,6 +49,19 @@ export function dropEffectFor(e, targetDir, paths) {
   return volumeOf(list[0]) === volumeOf(targetDir) ? 'move' : 'copy';
 }
 
+/**
+ * The dropEffect to report to the browser. We do the move or copy ourselves,
+ * so this only has to be one the drag source allows: Electron's native drag
+ * (startDrag) offers "copy" only, and a "move" outside effectAllowed makes
+ * Chromium refuse the drop. The hint still shows the real operation.
+ */
+export function nativeDropEffect(e, effect) {
+  const allowed = (e.dataTransfer.effectAllowed || 'all').toLowerCase();
+  if (allowed === 'all' || allowed === 'uninitialized' || allowed.includes(effect)) return effect;
+  for (const op of ['copy', 'move', 'link']) if (allowed.includes(op)) return op;
+  return effect;
+}
+
 export function droppedPaths(e) {
   const out = [];
   for (const f of e.dataTransfer.files || []) {
@@ -81,7 +94,7 @@ export function makeDropTarget(el, getDir, onDrop, getName) {
     if (!effect) { e.dataTransfer.dropEffect = 'none'; el.classList.remove('drop-target'); return; }
     e.preventDefault();
     e.stopPropagation();
-    e.dataTransfer.dropEffect = effect;
+    e.dataTransfer.dropEffect = nativeDropEffect(e, effect);
     el.classList.add('drop-target');
     showDropHint(e, effect, getName ? getName() : '');
   });

@@ -165,23 +165,38 @@ test('drag state is shared between windows: same volume moves, otherwise copies'
   await ctx.win.evaluate((d) => window.explorer.invoke('win:new', d), path.join(dir, 'Dest'));
   const w2 = await wp;
   await w2.waitForSelector('body.ready');
+  // effectAllowed 'copy' is what Electron's native startDrag offers: a dropEffect
+  // outside it makes Chromium refuse the drop, whatever the hint says.
   const hintFor = async () => w2.evaluate(() => {
     const fv = document.querySelector('.page:not([hidden]) .fv');
     const dt = new DataTransfer();
     dt.items.add(new File(['x'], 'notes.txt'));
-    fv.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true, clientX: 400, clientY: 400 }));
+    const ev = new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true, clientX: 400, clientY: 400 });
+    // A script-built DataTransfer ignores effectAllowed and dropEffect writes:
+    // fake the first, record the second.
+    let dropEffect = null;
+    Object.defineProperty(dt, 'effectAllowed', { get: () => 'copy' });
+    Object.defineProperty(dt, 'dropEffect', { get: () => dropEffect ?? 'none', set: (v) => { dropEffect = v; } });
+    fv.dispatchEvent(ev);
     const hint = document.querySelector('.dnd-hint');
-    return hint ? hint.textContent : null;
+    return { hint: hint ? hint.textContent : null, accepted: ev.defaultPrevented, dropEffect };
   });
-  // A drag started in the first window, as the main process announces it.
-  await ctx.app.evaluate(({ BrowserWindow }, paths) => {
+  // A drag as the main process announces it. The state arrives over IPC, and
+  // a stray mouse move in a new window ends a drag: announce it on each try.
+  const announce = (paths) => ctx.app.evaluate(({ BrowserWindow }, paths) => {
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send('dnd:state', { paths });
-  }, [path.join(dir, 'notes.txt')]);
-  assert.match(await hintFor(), /^Move to/);
-  await ctx.app.evaluate(({ BrowserWindow }) => {
-    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('dnd:state', { paths: null });
-  });
-  assert.match(await hintFor(), /^Copy to/);
+  }, paths);
+  const hintFor2 = async (paths, re) => {
+    let r = null;
+    await until(async () => { await announce(paths); r = await hintFor(); return re.test(r.hint || ''); });
+    return r;
+  };
+  const moved = await hintFor2([path.join(dir, 'notes.txt')], /^Move to/);
+  assert.match(moved.hint || '', /^Move to/, 'same volume moves');
+  assert.ok(moved.accepted, 'the drop is accepted');
+  assert.strictEqual(moved.dropEffect, 'copy', 'the dropEffect stays within effectAllowed');
+  const copied = await hintFor2(null, /^Copy to/);
+  assert.match(copied.hint || '', /^Copy to/, 'a drag from elsewhere copies');
   await w2.close();
 });
 

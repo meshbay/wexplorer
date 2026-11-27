@@ -11,7 +11,7 @@ import { fileIcon, thumbUrl } from '../lib/file-icons.js';
 import { t, formatDate, formatSize } from '../lib/i18n.js';
 import { store, typeName, subscribe } from './store.js';
 import { fontScale } from '../lib/theme.js';
-import { dropEffectFor, showDropHint, hideDropHint, droppedPaths, setInternalDrag, internalDrag } from './dnd.js';
+import { dropEffectFor, nativeDropEffect, showDropHint, hideDropHint, droppedPaths, setInternalDrag, internalDrag } from './dnd.js';
 
 export const MODES = ['xl', 'large', 'medium', 'small', 'list', 'details', 'tiles'];
 
@@ -905,7 +905,7 @@ export class FileView {
     const effect = dropEffectFor(e, target.dir);
     if (!effect) { e.dataTransfer.dropEffect = 'none'; this.clearDropTarget(); return; }
     e.preventDefault();
-    e.dataTransfer.dropEffect = effect;
+    e.dataTransfer.dropEffect = nativeDropEffect(e, effect);
     if (this.dropTargetEl !== target.el) {
       if (this.dropTargetEl) this.dropTargetEl.classList.remove('drop-target');
       this.dropTargetEl = target.el;
