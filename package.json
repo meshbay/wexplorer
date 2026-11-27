@@ -1,7 +1,7 @@
 {
   "name": "wexplorer",
   "productName": "WExplorer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A Windows 11 style file manager for Linux/GNOME",
   "license": "MIT",
   "author": "meshbay <meshbay@users.noreply.github.com>",
