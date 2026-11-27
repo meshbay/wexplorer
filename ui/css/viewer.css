@@ -1,0 +1,171 @@
+/* Viewers (shared by the viewer window and the details pane) and the viewer window. */
+
+/* ── Viewer window ───────────────────────────────────────────────────── */
+body.viewer-window { background: var(--bg-mica); }
+.vw { height: 100vh; display: flex; flex-direction: column; }
+.vw-titlebar {
+  height: 40px; flex: none; display: flex; align-items: center; gap: 8px; padding-left: 12px;
+  -webkit-app-region: drag; background: var(--bg-mica); font-size: var(--fs-caption);
+  border-bottom: 1px solid var(--stroke-divider); position: relative; z-index: 10;
+}
+.vw-titlebar .vw-icon { display: flex; }
+.vw-titlebar .vw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; font-weight: 600; }
+.vw-titlebar .vw-counter { color: var(--text-2); white-space: nowrap; }
+.vw-titlebar .vw-actions { display: flex; align-items: center; gap: 2px; margin-left: 12px; -webkit-app-region: no-drag; }
+.vw-titlebar .vw-actions .icon-btn { height: 30px; min-width: 34px; }
+.vw-titlebar .drag-space { flex: 1; align-self: stretch; }
+.vw-titlebar .win-controls { display: flex; align-self: flex-start; -webkit-app-region: no-drag; }
+.vw-titlebar .win-controls button { width: 46px; height: 32px; border: 0; background: transparent; color: var(--text-1); display: grid; place-items: center; }
+.vw-titlebar .win-controls button:hover { background: var(--fill-subtle-hover); }
+.vw-titlebar .win-controls button.close:hover { background: #c42b1c; color: #fff; }
+body.system-titlebar .vw-titlebar .win-controls { display: none; }
+.vsep { width: 1px; height: 20px; background: var(--stroke-divider); margin: 0 6px; display: inline-block; flex: none; }
+.vw-stage { flex: 1; min-height: 0; display: flex; background: var(--bg-content); position: relative; }
+.vw-stage > * { flex: 1; min-width: 0; }
+.vw-loading, .vw-error { display: grid; place-items: center; align-content: center; gap: 8px; color: var(--text-2); }
+body.fullscreen .vw-titlebar { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-100%); transition: transform .2s; }
+body.fullscreen.show-bar .vw-titlebar { transform: none; }
+body.fullscreen .vw-stage { background: #000; }
+body.viewer-window[data-kind="video"] .vw-stage, body.viewer-window[data-kind="image"] .vw-stage { background: var(--bg-content); }
+body.fullscreen[data-kind="image"] .iv-stage { background: #000; }
+
+/* ── Text ────────────────────────────────────────────────────────────── */
+.tv { display: flex; flex-direction: column; min-height: 0; height: 100%; background: var(--bg-content); }
+.tv-toolbar { display: flex; align-items: center; gap: 2px; padding: 4px 8px; border-bottom: 1px solid var(--stroke-divider); background: var(--bg-layer); flex: none; }
+.tv-toolbar .icon-btn { height: 30px; min-width: 32px; padding: 0 6px; }
+.tv-toolbar .icon-btn.active { background: var(--sel-bg); color: var(--accent-text); }
+.tv-search { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; color: var(--text-2); }
+.tv-findinfo { color: var(--text-2); font-size: var(--fs-caption); margin-right: 6px; }
+.tv-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; outline: none; }
+.tv-layer {
+  position: sticky; top: 0; left: 0; display: flex; overflow: hidden; width: 100%;
+  font-family: var(--font-mono); font-size: var(--tv-font, 13px); line-height: var(--tv-line, 19px);
+  user-select: text; cursor: text; z-index: 1;
+}
+.tv-spacer { pointer-events: none; }
+.tv-gutter {
+  flex: none; text-align: right; color: var(--text-3); padding-right: 12px; user-select: none;
+  background: var(--bg-content); position: relative; z-index: 2; border-right: 1px solid var(--stroke-divider);
+}
+.tv-ln { height: var(--tv-line, 19px); padding-left: 8px; }
+.tv-lines { flex: 1; min-width: 0; padding-left: 12px; white-space: pre; tab-size: 4; color: var(--text-1); }
+.tv-row { height: var(--tv-line, 19px); }
+.tv-row.current { background: rgba(var(--accent-rgb), 0.12); }
+.tv-row mark { background: #ffe38a; color: #000; border-radius: 2px; }
+:root[data-theme="dark"] .tv-row mark { background: #8a6d00; color: #fff; }
+.tv-row.lv-error { color: #c42b1c; }
+.tv-row.lv-warn { color: #9d5d00; }
+.tv-row.lv-debug { color: var(--text-3); }
+:root[data-theme="dark"] .tv-row.lv-error { color: #ff99a4; }
+:root[data-theme="dark"] .tv-row.lv-warn { color: #fce100; }
+.tv.hljs .tv-lines { background: transparent; }
+.tv.wrap .tv-layer { position: relative; margin-bottom: 0; overflow: visible; }
+.tv.wrap .tv-lines { white-space: pre-wrap; word-break: break-word; }
+.tv.wrap .tv-row { height: auto; min-height: var(--tv-line, 19px); }
+.tv.wrap .tv-ln { height: auto; }
+.tv-status { flex: none; padding: 4px 14px; font-size: var(--fs-caption); color: var(--text-2); border-top: 1px solid var(--stroke-divider); background: var(--bg-layer); }
+.tv-notice { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 12px; border-radius: var(--radius-s); background: var(--info-bg); border: 1px solid var(--stroke-card); }
+.tv.compact .tv-lines { padding-left: 8px; }
+.tv.compact .tv-gutter { padding-right: 8px; }
+.hljs { background: transparent !important; }
+
+/* ── Image ───────────────────────────────────────────────────────────── */
+.iv { display: flex; flex-direction: column; height: 100%; min-height: 0; outline: none; position: relative; }
+.iv-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.iv-stage.pannable { cursor: grab; }
+.iv-stage.panning { cursor: grabbing; }
+.iv-img {
+  position: absolute; left: 50%; top: 50%; transform-origin: center center; max-width: none;
+  background: repeating-conic-gradient(rgba(128,128,128,.18) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+}
+.iv-img.pixelated { image-rendering: pixelated; }
+.iv.compact .iv-img { box-shadow: none; }
+.iv-toolbar {
+  flex: none; display: flex; align-items: center; gap: 2px; padding: 4px 8px; justify-content: center;
+  background: var(--bg-layer); border-top: 1px solid var(--stroke-divider);
+}
+.iv-toolbar .icon-btn { height: 32px; min-width: 36px; }
+.iv-zoom { min-width: 56px; text-align: center; font-size: var(--fs-caption); color: var(--text-2); }
+.iv-info { font-size: var(--fs-caption); color: var(--text-2); position: absolute; right: 16px; }
+.iv-notice { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 12px; border-radius: var(--radius-s);
+  background: var(--flyout-bg); border: 1px solid var(--flyout-stroke); font-size: var(--fs-caption); box-shadow: var(--flyout-shadow); }
+
+/* ── Media ───────────────────────────────────────────────────────────── */
+.mp { display: flex; flex-direction: column; height: 100%; min-height: 0; background: #000; outline: none; position: relative; }
+.mp.audio { background: var(--bg-content); }
+.mp-stage { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; overflow: hidden; }
+.mp-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.mp.audio .mp-media { display: none; }
+.mp-audio { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; text-align: center; }
+.mp-cover { width: 220px; height: 220px; border-radius: var(--radius-l); background: var(--bg-layer); display: grid; place-items: center; overflow: hidden; box-shadow: var(--flyout-shadow); }
+.mp-cover img { width: 100%; height: 100%; object-fit: cover; }
+.mp-title { font-size: calc(18px * var(--font-scale)); font-weight: 600; font-family: var(--font-display); }
+.mp-artist { color: var(--text-1); }
+.mp-album { color: var(--text-2); font-size: var(--fs-caption); }
+.mp.compact .mp-cover { width: 120px; height: 120px; }
+.mp.compact .mp-title { font-size: var(--fs-dialog); }
+.mp-notice { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 8px 14px; border-radius: var(--radius-s);
+  background: var(--flyout-bg); color: var(--text-1); font-size: var(--fs-caption); border: 1px solid var(--flyout-stroke); max-width: 90%; text-align: center; }
+.mp-controls {
+  flex: none; display: flex; flex-direction: column; gap: 2px; padding: 6px 12px 8px;
+  background: var(--bg-layer); border-top: 1px solid var(--stroke-divider); color: var(--text-1);
+}
+.mp-row { display: flex; align-items: center; gap: 10px; }
+.mp-row > .mp-left, .mp-row > .mp-right { flex: 1; display: flex; align-items: center; gap: 4px; }
+.mp-row > .mp-right { justify-content: flex-end; }
+.mp-center { display: flex; align-items: center; gap: 8px; }
+.mp-play { width: 40px; height: 40px; border-radius: 50% !important; background: var(--accent) !important; color: var(--on-accent) !important; }
+.mp-play:hover { background: var(--accent-hover) !important; }
+.mp-time { font-size: var(--fs-caption); color: var(--text-2); min-width: 44px; font-variant-numeric: tabular-nums; text-align: center; }
+.mp-badge { font-size: calc(11px * var(--font-scale)); padding: 1px 6px; border-radius: 10px; background: var(--fill-track); color: var(--text-2); }
+.mp-speed { font-size: var(--fs-caption); min-width: 36px; }
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 20px; background: transparent; flex: 1; margin: 0; --p: 0%; }
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) 0 var(--p), var(--fill-strong) var(--p) 100%);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%;
+  background: var(--accent); border: 5px solid var(--bg-solid-tertiary); box-shadow: 0 0 0 1px var(--stroke-control-bottom);
+  transition: border-width .1s;
+}
+input[type="range"]:hover::-webkit-slider-thumb { border-width: 4px; }
+input[type="range"]:active::-webkit-slider-thumb { border-width: 6px; }
+input[type="range"]:disabled { opacity: .5; }
+.mp-vol { flex: 0 0 90px; }
+.mp.compact .mp-controls { padding: 4px 8px; }
+
+/* Full screen: the picture takes the whole screen, the controls float over
+   it and fade out when idle (see MediaPlayer.wake). */
+.mp-controls { transition: opacity .25s ease, transform .25s ease; }
+.mp.fs { background: #000; }
+.mp.fs .mp-controls {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  background: rgba(24, 24, 24, 0.78); backdrop-filter: blur(24px) saturate(140%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08); color: #fff; padding: 8px 20px 12px;
+}
+.mp.fs .mp-controls .icon-btn { color: #fff; }
+.mp.fs .mp-controls .icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.mp.fs .mp-time { color: rgba(255, 255, 255, 0.8); }
+.mp.fs input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--accent) 0 var(--p), rgba(255, 255, 255, 0.35) var(--p) 100%); }
+.mp.fs input[type="range"]::-webkit-slider-thumb { border-color: #2b2b2b; }
+.mp.fs .mp-notice { bottom: 96px; }
+.mp.idle .mp-controls { opacity: 0; transform: translateY(16px); pointer-events: none; }
+.mp.idle, .mp.idle * { cursor: none !important; }
+.mp.compact .mp-vol, .mp.compact .mp-speed, .mp.compact .mp-left { display: none; }
+.mp.compact .mp-play { width: 34px; height: 34px; }
+
+/* ── PDF ─────────────────────────────────────────────────────────────── */
+.pdfv { display: flex; height: 100%; min-height: 0; }
+.pdfv-frame { flex: 1; border: 0; width: 100%; height: 100%; background: var(--bg-content); }
+
+/* ── Info / fallback ─────────────────────────────────────────────────── */
+.infov { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; height: 100%; }
+.infov-name { font-size: calc(18px * var(--font-scale)); font-weight: 600; font-family: var(--font-display); overflow-wrap: anywhere; max-width: 600px; }
+.infov-meta, .infov-msg { color: var(--text-2); font-size: var(--fs-caption); }
+.infov-actions { display: flex; gap: 8px; margin-top: 12px; }
+.infov.compact .infov-name { font-size: var(--fs-dialog); }
+
+/* Details pane hosts viewers compactly */
+.pp-preview > .tv, .pp-preview > .iv, .pp-preview > .mp, .pp-preview > .pdfv, .pp-preview > .infov { flex: 1; min-width: 0; }

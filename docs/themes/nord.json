@@ -1,0 +1,23 @@
+{
+  "name": "Nord",
+  "base": "dark",
+  "vars": {
+    "--accent": "#88c0d0",
+    "--accent-hover": "#8fbcbb",
+    "--accent-pressed": "#81a1c1",
+    "--accent-text": "#a3d3e0",
+    "--on-accent": "#2e3440",
+    "--accent-rgb": "136, 192, 208",
+    "--bg-mica": "#2e3440",
+    "--bg-mica-alpha": "rgba(46, 52, 64, 0.85)",
+    "--bg-layer": "#3b4252",
+    "--bg-content": "#2e3440",
+    "--bg-card": "#3b4252",
+    "--bg-solid-tertiary": "#3b4252",
+    "--text-1": "#eceff4",
+    "--text-2": "#d8dee9",
+    "--text-3": "#a3abb9",
+    "--flyout-bg": "rgba(59, 66, 82, 0.97)",
+    "--tooltip-bg": "rgba(59, 66, 82, 0.97)"
+  }
+}

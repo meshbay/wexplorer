@@ -1,0 +1,111 @@
+{
+  "name": "wexplorer",
+  "productName": "WExplorer",
+  "version": "0.1.0",
+  "description": "A Windows 11 style file manager for Linux/GNOME",
+  "license": "MIT",
+  "author": "meshbay <meshbay@users.noreply.github.com>",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/start.js",
+    "postinstall": "node scripts/vendor.js",
+    "vendor": "node scripts/vendor.js",
+    "test": "node --test test/unit/*.test.js",
+    "test:e2e": "xvfb-run -a node --test --test-concurrency=1 test/e2e/*.test.js",
+    "dist": "electron-builder --linux deb rpm",
+    "dist:deb": "electron-builder --linux deb",
+    "dist:rpm": "electron-builder --linux rpm",
+    "predist": "node scripts/vendor.js"
+  },
+  "devDependencies": {
+    "@fluentui/svg-icons": "^1.1.347",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "highlight.js": "^11.12.0",
+    "playwright-core": "^1.65.1"
+  },
+  "allowScripts": {
+    "electron@45.5.0": true
+  },
+  "homepage": "https://github.com/meshbay/wexplorer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meshbay/wexplorer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/meshbay/wexplorer/issues"
+  },
+  "build": {
+    "appId": "org.wexplorer.app",
+    "productName": "WExplorer",
+    "executableName": "wexplorer",
+    "artifactName": "${name}_${version}_${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**",
+      "ui/**",
+      "build/drag/**",
+      "build/icons/256x256.png",
+      "package.json",
+      "!**/*.map"
+    ],
+    "asar": true,
+    "linux": {
+      "target": [
+        "deb",
+        "rpm"
+      ],
+      "category": "System;FileTools;FileManager;Utility",
+      "icon": "build/icons",
+      "maintainer": "meshbay <meshbay@users.noreply.github.com>",
+      "synopsis": "Windows 11 style file manager",
+      "description": "Browse and manage your files in a Windows 11 style file manager, with tabs, a details pane and a built-in viewer.",
+      "mimeTypes": [
+        "inode/directory"
+      ],
+      "desktop": {
+        "entry": {
+          "Name": "WExplorer",
+          "GenericName": "File Manager",
+          "GenericName[fr]": "Gestionnaire de fichiers",
+          "Comment": "Browse and manage your files",
+          "Comment[fr]": "Parcourir et gérer vos fichiers",
+          "Keywords": "folder;manager;explore;disk;filesystem;files;",
+          "Keywords[fr]": "dossier;gestionnaire;explorateur;disque;fichiers;",
+          "Categories": "System;FileTools;FileManager;Utility;",
+          "StartupWMClass": "wexplorer",
+          "Actions": "new-window;"
+        },
+        "desktopActions": {
+          "new-window": {
+            "Name": "New Window",
+            "Name[fr]": "Nouvelle fenêtre",
+            "Exec": "wexplorer"
+          }
+        }
+      },
+      "executableName": "wexplorer",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "recommends": [
+        "ffmpeg",
+        "zip",
+        "unzip",
+        "p7zip-full",
+        "ffmpegthumbnailer"
+      ],
+      "packageCategory": "utils",
+      "priority": "optional"
+    },
+    "rpm": {
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none"
+      ]
+    }
+  },
+  "desktopName": "wexplorer.desktop"
+}
